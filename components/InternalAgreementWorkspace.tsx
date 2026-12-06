@@ -15,6 +15,8 @@ import {
 } from '@/lib/internal_agreement'
 import { useFormattingStore } from '@/store/formattingStore'
 import { FormattingToolbar } from './workspace/FormattingToolbar'
+import { HistoryRestore, useHistoryAutodownload } from '@/components/history/HistoryRestore'
+import { recordGeneratedDocument, snapshotForm, titleFromData } from '@/lib/history/record'
 import { YardLeaseForm } from './YardLeaseForm'
 
 const inputClass =
@@ -81,10 +83,29 @@ export function InternalAgreementWorkspace({ initialSampleId }: { initialSampleI
       printWindow.document.close()
       printWindow.focus()
       setTimeout(() => printWindow.print(), 250)
+      const payload = { sampleId, formData, leaseData }
+      void recordGeneratedDocument({
+        documentType: 'internal-agreement',
+        title: titleFromData(isYardLease ? leaseData : formData, 'Internal Agreement'),
+        data: snapshotForm(payload),
+      })
     }
   }
 
+  useHistoryAutodownload(handlePrint)
+
   return (
+    <>
+    <HistoryRestore
+      documentType="internal-agreement"
+      onRestore={(payload) => {
+        const form = (payload as { form?: { sampleId?: string; formData?: InternalAgreementData; leaseData?: YardLeaseData } })?.form
+        if (!form) return
+        if (form.sampleId) setSampleId(form.sampleId)
+        if (form.formData) setFormData(form.formData)
+        if (form.leaseData) setLeaseData(form.leaseData)
+      }}
+    />
     <div>
       <header className="mb-8 flex items-center justify-between">
         <div>
@@ -268,5 +289,6 @@ export function InternalAgreementWorkspace({ initialSampleId }: { initialSampleI
       </div>
     </div>
     </div>
+    </>
   )
 }

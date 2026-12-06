@@ -4,11 +4,14 @@ import { useDocumentStore } from '@/store/documentStore'
 import { useFormattingStore } from '@/store/formattingStore'
 import { generateMOAHTML } from '@/lib/moaGenerator'
 import { useRef } from 'react'
+import { recordGeneratedDocument, snapshotForm, titleFromData } from '@/lib/history/record'
+import { useHistoryAutodownload } from '@/components/history/HistoryRestore'
 
 export function LivePreviewPane() {
   const { extractedData } = useDocumentStore()
   const { settings } = useFormattingStore()
   const previewRef = useRef<HTMLDivElement>(null)
+  useHistoryAutodownload(() => { void generatePDF() })
   
   // Generate HTML on every update with formatting settings
   const htmlContent = generateMOAHTML(extractedData, settings)
@@ -114,6 +117,13 @@ export function LivePreviewPane() {
       }
 
       await html2pdf().set(opt).from(clone).save()
+
+      const saved = useDocumentStore.getState().extractedData
+      void recordGeneratedDocument({
+        documentType: 'spc',
+        title: titleFromData(saved, 'SPC MOA'),
+        data: snapshotForm(saved),
+      })
 
       // Clean up
       document.body.removeChild(wrapper)

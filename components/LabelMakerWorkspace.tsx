@@ -4,6 +4,8 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { TemplateManager } from '@/components/templates/TemplateManager'
 import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
+import { HistoryRestore, useHistoryAutodownload } from '@/components/history/HistoryRestore'
+import { recordGeneratedDocument, titleFromData } from '@/lib/history/record'
 import { jsPDF } from 'jspdf'
 import html2canvas from 'html2canvas'
 import {
@@ -593,6 +595,7 @@ export function LabelMakerWorkspace() {
 
     const blob = await Packer.toBlob(doc)
     saveAs(blob, 'labels.docx')
+    rememberLabel()
   }
 
   // ── PDF export (accurate mm placement) ───────────────────────────────────
@@ -623,6 +626,7 @@ export function LabelMakerWorkspace() {
       }
 
       pdf.save('labels.pdf')
+      rememberLabel()
     } finally {
       setPdfLoading(false)
     }
@@ -644,7 +648,25 @@ export function LabelMakerWorkspace() {
   const overlayW    = logoWidthMm * PREVIEW_SCALE
   const overlayH    = (logoHeightMm > 0 ? logoHeightMm : logoWidthMm * 0.6) * PREVIEW_SCALE
 
+  const rememberLabel = () => {
+    void recordGeneratedDocument({
+      documentType: 'label-maker',
+      title: titleFromData(currentData, 'Label'),
+      data: { form: currentData },
+    })
+  }
+
+  useHistoryAutodownload(() => { void handlePdfExport() })
+
   return (
+    <>
+    <HistoryRestore
+      documentType="label-maker"
+      onRestore={(payload) => {
+        const form = (payload as { form?: typeof currentData })?.form
+        if (form) handleLoadTemplate(form)
+      }}
+    />
     <div className="flex gap-5 items-start min-h-screen bg-gray-50 p-5">
 
       {/* ── Left Panel ── */}
@@ -1261,5 +1283,6 @@ export function LabelMakerWorkspace() {
         </div>
       </div>
     </div>
+    </>
   )
 }

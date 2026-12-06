@@ -5,10 +5,13 @@ import { LLCAmendmentMoaLivePreviewPane } from './workspace/LLCAmendmentMoaLiveP
 import { FormattingToolbar } from './workspace/FormattingToolbar'
 import { useEffect } from 'react'
 import { useLLCAmendmentMoaStore } from '@/store/llcAmendmentMoaStore'
+import { HistoryRestore } from '@/components/history/HistoryRestore'
+import type { LLCAmendmentMOAData } from '@/lib/llc_amendment_moa/types'
 import { useFormattingStore } from '@/store/formattingStore'
 
 export function LLCAmendmentMoaWorkspace() {
     const initializeFromCache = useLLCAmendmentMoaStore((state) => state.initializeFromCache)
+    const replaceData = useLLCAmendmentMoaStore((state) => state.replaceData)
     const initializeFormattingFromCache = useFormattingStore((state) => state.initializeFromCache)
 
     useEffect(() => {
@@ -19,6 +22,13 @@ export function LLCAmendmentMoaWorkspace() {
 
     return (
         <div className="flex gap-6 items-start">
+            <HistoryRestore
+                documentType="llc-amendment-moa"
+                onRestore={(payload) => {
+                    const form = (payload as { form?: LLCAmendmentMOAData })?.form
+                    if (form) replaceData(form)
+                }}
+            />
             {/* Left side - Edit Form */}
             <div className="w-[520px] flex-shrink-0">
                 {/* Formatting Toolbar */}

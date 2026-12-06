@@ -1,6 +1,9 @@
 import { create } from 'zustand'
 
 export interface FontSettings {
+  /** Legacy fields read by a few letter styles. */
+  fontFamily?: string
+  fontSize?: string
   englishFont: string
   arabicFont: string
   englishFontSize: 'xsmall' | 'small' | 'medium' | 'large' | 'xlarge' | 'xxlarge' | 'xxxlarge'

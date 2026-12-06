@@ -12,6 +12,8 @@ import {
 } from '@/lib/cv'
 import { useFormattingStore } from '@/store/formattingStore'
 import { FormattingToolbar } from './workspace/FormattingToolbar'
+import { HistoryRestore, useHistoryAutodownload } from '@/components/history/HistoryRestore'
+import { recordGeneratedDocument, snapshotForm, titleFromData } from '@/lib/history/record'
 
 const inputClass =
   'w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-200'
@@ -219,6 +221,11 @@ export function CvWorkspace() {
       }
 
       await html2pdf().set(opt).from(clone).save()
+      void recordGeneratedDocument({
+        documentType: 'cv',
+        title: titleFromData(formData, 'CV'),
+        data: snapshotForm(formData),
+      })
       document.body.removeChild(wrapper)
     } catch (error) {
       console.error('PDF generation error:', error)
@@ -240,7 +247,17 @@ export function CvWorkspace() {
     }
   }
 
+  useHistoryAutodownload(() => { void generatePDF() })
+
   return (
+    <>
+    <HistoryRestore
+      documentType="cv"
+      onRestore={(payload) => {
+        const form = (payload as { form?: CvData })?.form
+        if (form) setFormData(form)
+      }}
+    />
     <div className="flex gap-6 items-start">
       <div className="w-[480px] flex-shrink-0">
         <FormattingToolbar />
@@ -494,5 +511,6 @@ export function CvWorkspace() {
         </div>
       </div>
     </div>
+    </>
   )
 }

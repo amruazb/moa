@@ -4,6 +4,8 @@ import { useEffect, useState, useRef } from 'react'
 import { usePOAStore } from '@/store/poaStore'
 import { generatePOAHTML } from '@/lib/poa'
 import { useFormattingStore } from '@/store/formattingStore'
+import { recordGeneratedDocument, snapshotForm, titleFromData } from '@/lib/history/record'
+import { useHistoryAutodownload } from '@/components/history/HistoryRestore'
 
 export function POALivePreviewPane() {
     const poaData = usePOAStore((state) => state.poaData)
@@ -20,8 +22,16 @@ export function POALivePreviewPane() {
         const iframe = iframeRef.current
         if (iframe?.contentWindow) {
             iframe.contentWindow.print()
+            const saved = usePOAStore.getState().poaData
+            void recordGeneratedDocument({
+                documentType: 'poa',
+                title: titleFromData(saved, 'POA'),
+                data: snapshotForm(saved),
+            })
         }
     }
+
+    useHistoryAutodownload(handlePrint)
 
     return (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">

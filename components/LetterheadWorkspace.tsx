@@ -11,6 +11,8 @@ import { TabLetter } from '@/components/letterhead/TabLetter'
 import { TabFooter } from '@/components/letterhead/TabFooter'
 import { TabPrint } from '@/components/letterhead/TabPrint'
 import { TemplateManager } from '@/components/templates/TemplateManager'
+import { HistoryRestore, useHistoryAutodownload } from '@/components/history/HistoryRestore'
+import { recordGeneratedDocument, titleFromData } from '@/lib/history/record'
 import {
   DEFAULT_DATA,
   THEMES,
@@ -71,6 +73,7 @@ export function LetterheadWorkspace() {
     w.document.close()
     w.focus()
     setTimeout(() => w.print(), 300)
+    rememberLetterhead()
   }
 
   const handlePdf = async () => {
@@ -89,12 +92,31 @@ export function LetterheadWorkspace() {
       const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
       pdf.addImage(img, 'PNG', 0, 0, 210, 297)
       pdf.save(`${sanitizeFilename(data.companyName)}-letterhead.pdf`)
+      rememberLetterhead()
     } finally {
       setPdfLoading(false)
     }
   }
 
+  const rememberLetterhead = () => {
+    void recordGeneratedDocument({
+      documentType: 'letterhead',
+      title: titleFromData(data, 'Letterhead'),
+      data: { form: data },
+    })
+  }
+
+  useHistoryAutodownload(() => { void handlePdf() })
+
   return (
+    <>
+    <HistoryRestore
+      documentType="letterhead"
+      onRestore={(payload) => {
+        const form = (payload as { form?: LetterheadData })?.form
+        if (form) setData(mergeLetterheadData(form))
+      }}
+    />
     <div className="flex gap-6 items-start p-6">
       {/* Controls */}
       <div className="w-80 flex-shrink-0 space-y-3">
@@ -155,6 +177,7 @@ export function LetterheadWorkspace() {
         <LetterheadPreview data={data} theme={theme} scale={1} printMode />
       </div>
     </div>
+    </>
   )
 }
 

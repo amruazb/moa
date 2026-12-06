@@ -4,6 +4,8 @@ import { useLLCToSPCStore } from '@/store/llcToSpcStore'
 import { useFormattingStore } from '@/store/formattingStore'
 import { generateLLCToSPCHTML } from '@/lib/llc_to_spc'
 import { useRef } from 'react'
+import { recordGeneratedDocument, snapshotForm, titleFromData } from '@/lib/history/record'
+import { useHistoryAutodownload } from '@/components/history/HistoryRestore'
 
 export function LLCToSPCLivePreviewPane() {
     const conversionData = useLLCToSPCStore((state) => state.conversionData)
@@ -11,6 +13,7 @@ export function LLCToSPCLivePreviewPane() {
     const toggleDynamicPaging = useLLCToSPCStore((state) => state.toggleDynamicPaging)
     const settings = useFormattingStore((state) => state.settings)
     const previewRef = useRef<HTMLDivElement>(null)
+    useHistoryAutodownload(() => { void generatePDF() })
 
     // Debug: Log when conversionData changes
     console.log('Preview re-rendering with data:', conversionData.firstParty?.name)
@@ -119,6 +122,12 @@ export function LLCToSPCLivePreviewPane() {
             }
 
             await html2pdf().set(opt).from(clone).save()
+            const saved = useLLCToSPCStore.getState()
+            void recordGeneratedDocument({
+                documentType: 'llc-to-spc',
+                title: titleFromData(saved.conversionData, 'LLC to SPC'),
+                data: snapshotForm(saved.conversionData, { useDynamicPaging: saved.useDynamicPaging }),
+            })
 
             // Clean up
             document.body.removeChild(wrapper)

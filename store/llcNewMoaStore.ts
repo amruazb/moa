@@ -104,6 +104,7 @@ interface LLCNewMOAStore {
     // Cache management
     initializeFromCache: () => void
     saveToCache: () => void
+    replaceData: (data: LLCNewMOAData) => void
     resetData: () => void
     loadSampleData: () => void
 }
@@ -247,6 +248,11 @@ export const useLLCNewMoaStore = create<LLCNewMOAStore>((set, get) => ({
         } catch (error) {
             console.error('Failed to save to cache:', error)
         }
+    },
+
+    replaceData: (data) => {
+        set({ data })
+        get().saveToCache()
     },
 
     resetData: () => {

@@ -4,6 +4,8 @@ import { useMemo, useEffect } from 'react'
 import { useLLCAmendmentMoaStore } from '@/store/llcAmendmentMoaStore'
 import { useFormattingStore } from '@/store/formattingStore'
 import { generateLLCAmendmentMOA } from '@/lib/llc_amendment_moa'
+import { recordGeneratedDocument, snapshotForm, titleFromData } from '@/lib/history/record'
+import { useHistoryAutodownload } from '@/components/history/HistoryRestore'
 
 export function LLCAmendmentMoaLivePreviewPane() {
     const data = useLLCAmendmentMoaStore((state) => state.data)
@@ -17,6 +19,15 @@ export function LLCAmendmentMoaLivePreviewPane() {
         return generateLLCAmendmentMOA(data, settings)
     }, [data, settings])
 
+    const remember = () => {
+        const saved = useLLCAmendmentMoaStore.getState().data
+        void recordGeneratedDocument({
+            documentType: 'llc-amendment-moa',
+            title: titleFromData(saved, 'LLC Amendment MOA'),
+            data: snapshotForm(saved),
+        })
+    }
+
     const handlePrint = () => {
         const printWindow = window.open('', '_blank')
         if (printWindow) {
@@ -25,8 +36,11 @@ export function LLCAmendmentMoaLivePreviewPane() {
             setTimeout(() => {
                 printWindow.print()
             }, 500)
+            remember()
         }
     }
+
+    useHistoryAutodownload(handlePrint)
 
     const handleDownloadPDF = async () => {
         try {
@@ -52,6 +66,7 @@ export function LLCAmendmentMoaLivePreviewPane() {
                 a.click()
                 window.URL.revokeObjectURL(url)
                 document.body.removeChild(a)
+                remember()
             }
         } catch (error) {
             console.error('Error generating PDF:', error)

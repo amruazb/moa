@@ -4,6 +4,14 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
       <div className="max-w-6xl mx-auto py-20 px-6">
+        <div className="flex justify-end mb-6">
+          <Link
+            href="/history"
+            className="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:border-blue-500 hover:text-blue-700"
+          >
+            History
+          </Link>
+        </div>
         <header className="text-center space-y-6 mb-20">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 border border-blue-200 rounded-full">
             <svg className="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">

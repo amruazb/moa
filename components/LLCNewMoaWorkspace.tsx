@@ -5,9 +5,12 @@ import { LLCNewMoaLivePreviewPane } from './workspace/LLCNewMoaLivePreviewPane'
 import { FormattingToolbar } from './workspace/FormattingToolbar'
 import { useEffect } from 'react'
 import { useLLCNewMoaStore } from '@/store/llcNewMoaStore'
+import { HistoryRestore } from '@/components/history/HistoryRestore'
+import type { LLCNewMOAData } from '@/lib/llc_new_moa/types'
 
 export function LLCNewMoaWorkspace() {
     const initializeFromCache = useLLCNewMoaStore((state) => state.initializeFromCache)
+    const replaceData = useLLCNewMoaStore((state) => state.replaceData)
 
     useEffect(() => {
         // Initialize from cache when component mounts
@@ -16,6 +19,13 @@ export function LLCNewMoaWorkspace() {
 
     return (
         <div className="flex gap-6 items-start">
+            <HistoryRestore
+                documentType="llc-new-moa"
+                onRestore={(payload) => {
+                    const form = (payload as { form?: LLCNewMOAData })?.form
+                    if (form) replaceData(form)
+                }}
+            />
             {/* Left side - Edit Form */}
             <div className="w-[520px] flex-shrink-0">
                 {/* Formatting Toolbar */}

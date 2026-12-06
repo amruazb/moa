@@ -6,6 +6,8 @@ import { FormattingToolbar } from './workspace/FormattingToolbar'
 import { TemplateManager } from './templates/TemplateManager'
 import { useEffect } from 'react'
 import { usePOAStore } from '@/store/poaStore'
+import { HistoryRestore } from '@/components/history/HistoryRestore'
+import type { POAData } from '@/lib/poa/types'
 import { useFormattingStore } from '@/store/formattingStore'
 import { POA_SAMPLES } from '@/lib/poa/sampleData'
 
@@ -37,6 +39,13 @@ export function POAWorkspace() {
 
     return (
         <div className="flex gap-6 items-start">
+            <HistoryRestore
+                documentType="poa"
+                onRestore={(payload) => {
+                    const form = (payload as { form?: POAData })?.form
+                    if (form) setPOAData(form)
+                }}
+            />
             {/* Left side - Edit Form */}
             <div className="w-[480px] flex-shrink-0">
                 {/* Formatting Toolbar */}

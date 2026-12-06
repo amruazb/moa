@@ -91,6 +91,7 @@ interface LLCAmendmentMOAStore {
     updateActivities: (activities: Activity[]) => void
     updateManagingDirectorPowers: (partial: Partial<POASections>) => void
     resetData: () => void
+    replaceData: (data: LLCAmendmentMOAData) => void
     loadSampleData: () => void
     saveToCache: () => void
     initializeFromCache: () => void
@@ -212,6 +213,11 @@ export const useLLCAmendmentMoaStore = create<LLCAmendmentMOAStore>((set, get) =
                 }
             }
         }))
+        get().saveToCache()
+    },
+
+    replaceData: (data) => {
+        set({ data })
         get().saveToCache()
     },
 

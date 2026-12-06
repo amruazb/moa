@@ -4,6 +4,8 @@ import { useLLCNewMoaStore } from '@/store/llcNewMoaStore'
 import { generateLLCNewMOA } from '@/lib/llc_new_moa'
 import { useFormattingStore } from '@/store/formattingStore'
 import { useMemo, useEffect, useRef, useState, useCallback } from 'react'
+import { recordGeneratedDocument, snapshotForm, titleFromData } from '@/lib/history/record'
+import { useHistoryAutodownload } from '@/components/history/HistoryRestore'
 
 export function LLCNewMoaLivePreviewPane() {
     const data = useLLCNewMoaStore((state) => state.data)
@@ -80,8 +82,16 @@ export function LLCNewMoaLivePreviewPane() {
         }
 
         await html2pdf().set(opt).from(container).save()
+        const saved = useLLCNewMoaStore.getState().data
+        void recordGeneratedDocument({
+            documentType: 'llc-new-moa',
+            title: titleFromData(saved, 'LLC Company Partners'),
+            data: snapshotForm(saved),
+        })
         document.body.removeChild(container)
     }, [data.company.name])
+
+    useHistoryAutodownload(() => { void handleDownloadPDF() })
 
     return (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200">

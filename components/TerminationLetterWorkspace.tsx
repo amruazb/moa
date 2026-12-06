@@ -10,6 +10,8 @@ import {
 } from '@/lib/termination_letter'
 import { useFormattingStore } from '@/store/formattingStore'
 import { FormattingToolbar } from './workspace/FormattingToolbar'
+import { HistoryRestore, useHistoryAutodownload } from '@/components/history/HistoryRestore'
+import { recordGeneratedDocument, snapshotForm, titleFromData } from '@/lib/history/record'
 
 export function TerminationLetterWorkspace() {
     const settings = useFormattingStore((state) => state.settings)
@@ -43,11 +45,23 @@ export function TerminationLetterWorkspace() {
             printWindow.document.close()
             printWindow.focus()
             setTimeout(() => { printWindow.print() }, 250)
+            remember()
         }
     }
 
+    const remember = () => {
+        void recordGeneratedDocument({
+            documentType: 'termination-letter',
+            title: titleFromData(formData, 'Termination Letter'),
+            data: snapshotForm(formData),
+        })
+    }
+
+    useHistoryAutodownload(() => { void handleDownloadWord() })
+
     const handleDownloadWord = async () => {
         await generateTerminationLetterDocx(context, settings)
+        remember()
     }
 
     const inputClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-300 focus:border-red-400'
@@ -55,6 +69,13 @@ export function TerminationLetterWorkspace() {
 
     return (
         <div className="flex gap-6 items-start">
+            <HistoryRestore
+                documentType="termination-letter"
+                onRestore={(payload) => {
+                    const form = (payload as { form?: TerminationLetterData })?.form
+                    if (form) setFormData(form)
+                }}
+            />
             {/* Left panel */}
             <div className="w-[480px] flex-shrink-0 space-y-4">
                 <FormattingToolbar />

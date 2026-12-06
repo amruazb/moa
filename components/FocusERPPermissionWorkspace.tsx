@@ -4,6 +4,8 @@ import { useState, useMemo, useEffect } from 'react'
 import { ERPPermissionData, extractERPPermissionContext } from '@/lib/focus_erp_permission/types'
 import { generateERPPermissionDocument } from '@/lib/focus_erp_permission/generator'
 import { generateERPPermissionDocx } from '@/lib/focus_erp_permission/wordGenerator'
+import { HistoryRestore, useHistoryAutodownload } from '@/components/history/HistoryRestore'
+import { recordGeneratedDocument, titleFromData } from '@/lib/history/record'
 
 export function FocusERPPermissionWorkspace() {
     const [formData, setFormData] = useState<ERPPermissionData>(() => {
@@ -54,11 +56,23 @@ export function FocusERPPermissionWorkspace() {
             setTimeout(() => {
                 printWindow.print()
             }, 250)
+            remember()
         }
     }
 
+    const remember = () => {
+        void recordGeneratedDocument({
+            documentType: 'focus-erp-permission',
+            title: titleFromData(formData, 'Focus ERP Permission'),
+            data: { form: formData },
+        })
+    }
+
+    useHistoryAutodownload(() => { void handleDownloadWord() })
+
     const handleDownloadWord = async () => {
         await generateERPPermissionDocx(context)
+        remember()
     }
 
     const saveToHistory = () => {
@@ -101,6 +115,14 @@ export function FocusERPPermissionWorkspace() {
     }
 
     return (
+        <>
+        <HistoryRestore
+            documentType="focus-erp-permission"
+            onRestore={(payload) => {
+                const form = (payload as { form?: ERPPermissionData })?.form
+                if (form) setFormData(form)
+            }}
+        />
         <div className="flex gap-8 items-start pb-12">
             {/* Form Section */}
             <div className="w-[550px] flex-shrink-0 space-y-6">
@@ -355,5 +377,6 @@ export function FocusERPPermissionWorkspace() {
                 </div>
             </div>
         </div>
+        </>
     )
 }

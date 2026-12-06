@@ -11,6 +11,9 @@ SQL scripts for setting up the Supabase database and storage for document templa
 
 ## 📁 Available Scripts
 
+### 02_document_history.sql
+Creates the `document_history` table (type, title, route, form JSON, timestamps) and an anon read/write policy. The app uses this table when Supabase env vars are set, and IndexedDB otherwise.
+
 ### 01_create_bucket_policies.sql
 Sets up storage bucket policies for the `document-templates` bucket.
 

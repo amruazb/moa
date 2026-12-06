@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { generatePOAVehicle, extractPOAVehicleContext, POA_VEHICLE_SAMPLES } from '@/lib/poa_vehicle'
 import { useFormattingStore } from '@/store/formattingStore'
 import { FormattingToolbar } from './workspace/FormattingToolbar'
+import { HistoryRestore, useHistoryAutodownload } from '@/components/history/HistoryRestore'
+import { recordGeneratedDocument, snapshotForm, titleFromData } from '@/lib/history/record'
 
 export function POAVehicleWorkspace() {
     const settings = useFormattingStore((state) => state.settings)
@@ -39,11 +41,25 @@ export function POAVehicleWorkspace() {
             setTimeout(() => {
                 printWindow.print()
             }, 250)
+            void recordGeneratedDocument({
+                documentType: 'poa-vehicle',
+                title: titleFromData(selectedSample?.data, 'POA Vehicle'),
+                data: snapshotForm({ selectedSampleLabel }),
+            })
         }
     }
 
+    useHistoryAutodownload(handlePrint)
+
     return (
         <div className="flex gap-6 items-start">
+            <HistoryRestore
+                documentType="poa-vehicle"
+                onRestore={(payload) => {
+                    const label = (payload as { form?: { selectedSampleLabel?: string } })?.form?.selectedSampleLabel
+                    if (label) setSelectedSampleLabel(label)
+                }}
+            />
             {/* Left side - Info Panel */}
             <div className="w-[480px] flex-shrink-0">
                 {/* Formatting Toolbar */}

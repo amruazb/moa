@@ -5,15 +5,27 @@ import { useFormattingStore } from '@/store/formattingStore'
 import { generateLLCMoaHTML } from '@/lib/moaGenerator'
 import { generateLLCMoaDocx } from '@/lib/wordGenerator'
 import { useRef } from 'react'
+import { recordGeneratedDocument, snapshotForm, titleFromData } from '@/lib/history/record'
+import { useHistoryAutodownload } from '@/components/history/HistoryRestore'
 
 export function LLCLivePreviewPane() {
     const { extractedData } = useDocumentStore()
     const { settings } = useFormattingStore()
     const previewRef = useRef<HTMLDivElement>(null)
 
+    const remember = () => {
+        const saved = useDocumentStore.getState().extractedData
+        void recordGeneratedDocument({
+            documentType: 'llc',
+            title: titleFromData(saved, 'LLC MOA'),
+            data: snapshotForm(saved),
+        })
+    }
+
     const generateWord = async () => {
         try {
             await generateLLCMoaDocx(extractedData)
+            remember()
         } catch (error) {
             console.error('Word generation error:', error)
             alert('Word document generation failed. Please try again.')
@@ -22,6 +34,8 @@ export function LLCLivePreviewPane() {
 
     // Generate LLC MOA HTML on every update with formatting settings
     const htmlContent = generateLLCMoaHTML(extractedData, settings)
+
+    useHistoryAutodownload(() => { void generatePDF() })
 
     const generatePDF = async () => {
         if (!previewRef.current) return
@@ -124,6 +138,7 @@ export function LLCLivePreviewPane() {
             }
 
             await html2pdf().set(opt).from(clone).save()
+            remember()
 
             // Clean up
             document.body.removeChild(wrapper)

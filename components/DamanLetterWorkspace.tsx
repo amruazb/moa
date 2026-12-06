@@ -10,6 +10,8 @@ import {
 } from '@/lib/daman_letter'
 import { useFormattingStore } from '@/store/formattingStore'
 import { FormattingToolbar } from './workspace/FormattingToolbar'
+import { HistoryRestore, useHistoryAutodownload } from '@/components/history/HistoryRestore'
+import { recordGeneratedDocument, snapshotForm, titleFromData } from '@/lib/history/record'
 
 const inputClass =
   'w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-200'
@@ -46,15 +48,34 @@ export function DamanLetterWorkspace() {
       printWindow.document.close()
       printWindow.focus()
       setTimeout(() => printWindow.print(), 250)
+      remember()
     }
   }
 
+  const remember = () => {
+    void recordGeneratedDocument({
+      documentType: 'daman-letter',
+      title: titleFromData(formData, 'Daman Letter'),
+      data: snapshotForm(formData),
+    })
+  }
+
+  useHistoryAutodownload(() => { void handleDownloadWord() })
+
   const handleDownloadWord = async () => {
     await generateDamanLetterDocx(context, settings)
+    remember()
   }
 
   return (
     <div className="flex gap-6 items-start">
+      <HistoryRestore
+        documentType="daman-letter"
+        onRestore={(payload) => {
+          const form = (payload as { form?: DamanLetterData })?.form
+          if (form) setFormData(form)
+        }}
+      />
       <div className="w-[480px] flex-shrink-0">
         <FormattingToolbar />
 

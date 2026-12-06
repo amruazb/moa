@@ -9,6 +9,8 @@ import {
 } from '@/lib/adnoc_letter'
 import { useFormattingStore } from '@/store/formattingStore'
 import { FormattingToolbar } from './workspace/FormattingToolbar'
+import { HistoryRestore, useHistoryAutodownload } from '@/components/history/HistoryRestore'
+import { recordGeneratedDocument, snapshotForm, titleFromData } from '@/lib/history/record'
 
 const inputClass =
   'w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-200'
@@ -37,11 +39,25 @@ export function AdnocLetterWorkspace() {
       printWindow.document.close()
       printWindow.focus()
       setTimeout(() => printWindow.print(), 250)
+      void recordGeneratedDocument({
+        documentType: 'adnoc-letter',
+        title: titleFromData(formData, 'ADNOC Letter'),
+        data: snapshotForm(formData),
+      })
     }
   }
 
+  useHistoryAutodownload(handlePrint)
+
   return (
     <div className="flex gap-6 items-start">
+      <HistoryRestore
+        documentType="adnoc-letter"
+        onRestore={(payload) => {
+          const form = (payload as { form?: AdnocLetterData })?.form
+          if (form) setFormData(form)
+        }}
+      />
       <div className="w-[480px] flex-shrink-0">
         <FormattingToolbar />
 

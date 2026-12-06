@@ -4,6 +4,8 @@ import { useEffect, useMemo } from 'react'
 import { generateAuthLetter, extractAuthLetterContext, sampleAuthLetterData, generateAuthLetterDocx } from '@/lib/auth_letter'
 import { useFormattingStore } from '@/store/formattingStore'
 import { FormattingToolbar } from './workspace/FormattingToolbar'
+import { HistoryRestore, useHistoryAutodownload } from '@/components/history/HistoryRestore'
+import { recordGeneratedDocument, snapshotForm, titleFromData } from '@/lib/history/record'
 
 export function AuthLetterWorkspace() {
     const settings = useFormattingStore((state) => state.settings)
@@ -30,17 +32,30 @@ export function AuthLetterWorkspace() {
             setTimeout(() => {
                 printWindow.print()
             }, 250)
+            remember()
         }
     }
+
+    const remember = () => {
+        void recordGeneratedDocument({
+            documentType: 'auth-letter',
+            title: titleFromData(sampleAuthLetterData, 'Authorization Letter'),
+            data: snapshotForm(sampleAuthLetterData),
+        })
+    }
+
+    useHistoryAutodownload(() => { void handleDownloadWord() })
 
     // Word Download handler
     const handleDownloadWord = async () => {
         const context = extractAuthLetterContext(sampleAuthLetterData)
         await generateAuthLetterDocx(context, settings)
+        remember()
     }
 
     return (
         <div className="flex gap-6 items-start">
+            <HistoryRestore documentType="auth-letter" onRestore={() => { /* formatting restored; letter uses its saved sample */ }} />
             {/* Left side - Info Panel */}
             <div className="w-[480px] flex-shrink-0">
                 {/* Formatting Toolbar */}

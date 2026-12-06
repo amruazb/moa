@@ -7,6 +7,7 @@ interface LLCToSPCStore {
     conversionData: LLCToSPCData
     useDynamicPaging: boolean
     setConversionData: (data: Partial<LLCToSPCData>) => void
+    replaceConversionData: (data: LLCToSPCData) => void
     setUseDynamicPaging: (value: boolean) => void
     toggleDynamicPaging: () => void
     updateFirstParty: (data: Partial<TransferParty>) => void
@@ -85,6 +86,11 @@ export const useLLCToSPCStore = create<LLCToSPCStore>((set, get) => ({
         const newState = { ...get().conversionData, ...data }
         set({ conversionData: newState })
         saveToCache(newState)
+    },
+
+    replaceConversionData: (data) => {
+        set({ conversionData: data })
+        saveToCache(data)
     },
 
     setUseDynamicPaging: (value) => {

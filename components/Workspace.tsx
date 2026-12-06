@@ -6,6 +6,8 @@ import { FormattingToolbar } from './workspace/FormattingToolbar'
 import { TemplateManager } from './templates/TemplateManager'
 import { useState, useEffect } from 'react'
 import { useDocumentStore } from '@/store/documentStore'
+import { HistoryRestore } from '@/components/history/HistoryRestore'
+import type { DocumentData } from '@/store/documentStore'
 
 export function Workspace() {
   const initializeFromCache = useDocumentStore((state) => state.initializeFromCache)
@@ -23,6 +25,13 @@ export function Workspace() {
 
   return (
     <div className="flex gap-6 items-start">
+      <HistoryRestore
+        documentType="spc"
+        onRestore={(payload) => {
+          const form = (payload as { form?: DocumentData })?.form
+          if (form) setDocumentData(form)
+        }}
+      />
       {/* Left side - Edit Form */}
       <div className="w-[480px] flex-shrink-0">
         {/* Formatting Toolbar */}

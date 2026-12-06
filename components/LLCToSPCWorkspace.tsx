@@ -6,10 +6,14 @@ import { FormattingToolbar } from './workspace/FormattingToolbar'
 import { LLCSPCOCRPanel } from './ocr/LLCSPCOCRPanel'
 import { useEffect } from 'react'
 import { useLLCToSPCStore } from '@/store/llcToSpcStore'
+import { HistoryRestore } from '@/components/history/HistoryRestore'
+import type { LLCToSPCData } from '@/lib/llc_to_spc/types'
 import { useFormattingStore } from '@/store/formattingStore'
 
 export function LLCToSPCWorkspace() {
     const initializeFromCache = useLLCToSPCStore((state) => state.initializeFromCache)
+    const replaceConversionData = useLLCToSPCStore((state) => state.replaceConversionData)
+    const setUseDynamicPaging = useLLCToSPCStore((state) => state.setUseDynamicPaging)
     const initializeFormattingFromCache = useFormattingStore((state) => state.initializeFromCache)
 
     useEffect(() => {
@@ -20,6 +24,14 @@ export function LLCToSPCWorkspace() {
 
     return (
         <div className="flex gap-6 items-start">
+            <HistoryRestore
+                documentType="llc-to-spc"
+                onRestore={(payload) => {
+                    const body = payload as { form?: LLCToSPCData; useDynamicPaging?: boolean }
+                    if (body?.form) replaceConversionData(body.form)
+                    if (typeof body?.useDynamicPaging === 'boolean') setUseDynamicPaging(body.useDynamicPaging)
+                }}
+            />
             {/* Left side - Edit Form */}
             <div className="w-[480px] flex-shrink-0">
                 {/* Formatting Toolbar */}
